@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: email-tracker
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node index.js
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/tracker.db
+    disk:
+      name: tracker-data
+      mountPath: /var/data
+      sizeGB: 1

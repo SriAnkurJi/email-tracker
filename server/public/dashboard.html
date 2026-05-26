@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Tracker - Ankur</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f13;
+      color: #e2e2e8;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: #17171e;
+      border-bottom: 1px solid #2a2a35;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #6c63ff, #4a90e2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .header-sub {
+      font-size: 12px;
+      color: #6b6b80;
+      margin-top: 2px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .live-label {
+      font-size: 12px;
+      color: #6b6b80;
+      display: flex;
+      align-items: center;
+    }
+    .refresh-btn {
+      background: #2a2a35;
+      border: 1px solid #3a3a48;
+      color: #a0a0b8;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    .refresh-btn:hover { background: #33333f; color: #e2e2e8; }
+
+    /* ── STATS CARDS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding: 28px 32px 0;
+    }
+    .stat-card {
+      background: #17171e;
+      border: 1px solid #2a2a35;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #6b6b80;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: #6b6b80;
+      margin-top: 6px;
+    }
+    .stat-card.green .stat-value { color: #22c55e; }
+    .stat-card.blue .stat-value { color: #4a90e2; }
+    .stat-card.purple .stat-value { color: #a78bfa; }
+
+    /* ── MAIN CONTENT ── */
+    .main {
+      padding: 28px 32px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .search-box {
+      background: #17171e;
+      border: 1px solid #2a2a35;
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: #e2e2e8;
+      font-size: 13px;
+      width: 220px;
+      outline: none;
+    }
+    .search-box:focus { border-color: #6c63ff; }
+    .search-box::placeholder { color: #4a4a5e; }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: #17171e;
+      border: 1px solid #2a2a35;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      text-align: left;
+      padding: 14px 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #4a4a5e;
+      background: #111117;
+      border-bottom: 1px solid #2a2a35;
+    }
+    td {
+      padding: 16px 20px;
+      font-size: 13px;
+      border-bottom: 1px solid #1e1e28;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #1a1a22; cursor: pointer; }
+
+    .recipient-name {
+      font-weight: 500;
+      color: #e2e2e8;
+    }
+    .recipient-email {
+      font-size: 12px;
+      color: #6b6b80;
+      margin-top: 2px;
+    }
+    .subject-cell {
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #b0b0c8;
+    }
+
+    /* STATUS BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .badge-sent { background: #1e1e2e; color: #6b6b80; border: 1px solid #2a2a3e; }
+    .badge-opened { background: #14261f; color: #22c55e; border: 1px solid #1d4030; }
+    .badge-clicked { background: #1a1e3a; color: #4a90e2; border: 1px solid #2a2e50; }
+    .badge-hot { background: #2e1a1a; color: #f87171; border: 1px solid #4e2020; }
+
+    .opens-count {
+      font-weight: 600;
+      color: #22c55e;
+    }
+    .clicks-count {
+      font-weight: 600;
+      color: #4a90e2;
+    }
+    .zero { color: #3a3a4e; }
+
+    .time-cell {
+      font-size: 12px;
+      color: #6b6b80;
+    }
+    .time-cell .time-main {
+      color: #a0a0b8;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-title { font-size: 18px; color: #e2e2e8; margin-bottom: 8px; }
+    .empty-sub { font-size: 14px; color: #4a4a5e; line-height: 1.6; }
+
+    /* DETAIL PANEL */
+    .detail-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 200;
+      align-items: flex-start;
+      justify-content: flex-end;
+    }
+    .detail-overlay.open { display: flex; }
+    .detail-panel {
+      background: #17171e;
+      border-left: 1px solid #2a2a35;
+      width: 420px;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 0;
+      animation: slideIn 0.2s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .detail-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #2a2a35;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .detail-header h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .detail-header .to-line {
+      font-size: 12px;
+      color: #6b6b80;
+      margin-top: 4px;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      color: #6b6b80;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+      line-height: 1;
+    }
+    .close-btn:hover { color: #e2e2e8; }
+    .detail-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 1px solid #2a2a35;
+    }
+    .detail-stat {
+      padding: 18px 20px;
+      text-align: center;
+      border-right: 1px solid #2a2a35;
+    }
+    .detail-stat:last-child { border-right: none; }
+    .detail-stat-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .detail-stat-lbl {
+      font-size: 11px;
+      color: #4a4a5e;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+    .timeline {
+      padding: 20px 24px;
+    }
+    .timeline-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #4a4a5e;
+      margin-bottom: 16px;
+    }
+    .timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .tl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .tl-dot.open { background: #22c55e; }
+    .tl-dot.click { background: #4a90e2; }
+    .tl-dot.sent { background: #6b6b80; }
+    .tl-content .tl-type {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e2e2e8;
+    }
+    .tl-content .tl-time {
+      font-size: 11px;
+      color: #4a4a5e;
+      margin-top: 2px;
+    }
+    .no-events {
+      font-size: 13px;
+      color: #3a3a4e;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    /* LOADER */
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: #3a3a4e;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">📧</div>
+    <div>
+      <h1>Email Tracker</h1>
+      <div class="header-sub">Cold outreach tracking for Ankur</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="live-label">
+      <span class="live-dot"></span>
+      Live updates every 30s
+    </div>
+    <button class="refresh-btn" onclick="loadAll()">↻ Refresh</button>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Sent</div>
+    <div class="stat-value" id="stat-total">—</div>
+    <div class="stat-sub">tracked emails</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Opened</div>
+    <div class="stat-value" id="stat-opened">—</div>
+    <div class="stat-sub" id="stat-open-rate">open rate</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Clicked</div>
+    <div class="stat-value" id="stat-clicked">—</div>
+    <div class="stat-sub" id="stat-click-rate">click rate</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-label">Total Opens</div>
+    <div class="stat-value" id="stat-total-opens">—</div>
+    <div class="stat-sub">across all emails</div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="main">
+  <div class="section-header">
+    <div class="section-title">Tracked Emails</div>
+    <input
+      class="search-box"
+      type="text"
+      id="search"
+      placeholder="Search by name or subject..."
+      oninput="filterTable()"
+    >
+  </div>
+
+  <div class="table-wrap">
+    <div id="table-container" class="loading">Loading...</div>
+  </div>
+</div>
+
+<!-- Detail Panel -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-panel" id="detail-panel">
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<script>
+  const BASE = window.location.origin;
+  let allEmails = [];
+
+  async function loadStats() {
+    try {
+      const r = await fetch(`${BASE}/api/stats`);
+      const s = await r.json();
+      document.getElementById('stat-total').textContent = s.total;
+      document.getElementById('stat-opened').textContent = s.opened;
+      document.getElementById('stat-clicked').textContent = s.clicked;
+      document.getElementById('stat-total-opens').textContent = s.total_opens;
+      if (s.total > 0) {
+        document.getElementById('stat-open-rate').textContent =
+          Math.round((s.opened / s.total) * 100) + '% open rate';
+        document.getElementById('stat-click-rate').textContent =
+          Math.round((s.clicked / s.total) * 100) + '% click rate';
+      }
+    } catch (e) {
+      console.error('Stats fetch failed', e);
+    }
+  }
+
+  async function loadEmails() {
+    try {
+      const r = await fetch(`${BASE}/api/emails`);
+      allEmails = await r.json();
+      renderTable(allEmails);
+    } catch (e) {
+      document.getElementById('table-container').innerHTML =
+        '<div class="loading" style="color:#f87171">Could not connect to server. Is it running?</div>';
+    }
+  }
+
+  async function loadAll() {
+    await Promise.all([loadStats(), loadEmails()]);
+  }
+
+  function renderTable(emails) {
+    const container = document.getElementById('table-container');
+    if (!emails.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📬</div>
+          <div class="empty-title">No tracked emails yet</div>
+          <div class="empty-sub">Install the Chrome extension and send your first tracked email.<br>It will appear here automatically.</div>
+        </div>`;
+      return;
+    }
+
+    const rows = emails.map(e => {
+      const badge = getBadge(e);
+      const opens = e.open_count > 0
+        ? `<span class="opens-count">${e.open_count}x</span>`
+        : `<span class="zero">0</span>`;
+      const clicks = e.click_count > 0
+        ? `<span class="clicks-count">${e.click_count}x</span>`
+        : `<span class="zero">0</span>`;
+      const sentTime = formatTime(e.sent_at);
+      const lastOpen = e.last_opened ? formatTime(e.last_opened) : '<span class="zero">—</span>';
+
+      return `
+        <tr onclick="openDetail('${e.id}')">
+          <td>
+            <div class="recipient-name">${esc(e.to_name || extractName(e.to_email))}</div>
+            <div class="recipient-email">${esc(e.to_email)}</div>
+          </td>
+          <td class="subject-cell">${esc(e.subject || '(no subject)')}</td>
+          <td>${badge}</td>
+          <td>${opens}</td>
+          <td>${clicks}</td>
+          <td class="time-cell"><span class="time-main">${sentTime}</span></td>
+          <td class="time-cell">${lastOpen}</td>
+        </tr>`;
+    }).join('');
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Recipient</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Opens</th>
+            <th>Clicks</th>
+            <th>Sent</th>
+            <th>Last Opened</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  function getBadge(e) {
+    if (e.open_count >= 3) {
+      return `<span class="badge badge-hot">🔥 Hot</span>`;
+    } else if (e.click_count > 0) {
+      return `<span class="badge badge-clicked">● Clicked</span>`;
+    } else if (e.open_count > 0) {
+      return `<span class="badge badge-opened">● Opened</span>`;
+    } else {
+      return `<span class="badge badge-sent">● Sent</span>`;
+    }
+  }
+
+  async function openDetail(emailId) {
+    const overlay = document.getElementById('detail-overlay');
+    const content = document.getElementById('detail-content');
+    overlay.classList.add('open');
+    content.innerHTML = '<div class="loading">Loading...</div>';
+
+    try {
+      const r = await fetch(`${BASE}/api/emails/${emailId}`);
+      const data = await r.json();
+
+      const events = (data.events || []).filter(ev =>
+        ev.type === 'open' || ev.type === 'click'
+      );
+
+      const timelineHtml = events.length
+        ? events.map(ev => `
+          <div class="timeline-item">
+            <div class="tl-dot ${ev.type}"></div>
+            <div class="tl-content">
+              <div class="tl-type">${ev.type === 'open' ? '📬 Opened' : '🔗 Link clicked'}</div>
+              <div class="tl-time">${formatTimeFull(ev.timestamp)}</div>
+            </div>
+          </div>`).join('')
+        : '<div class="no-events">No opens or clicks yet</div>';
+
+      content.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <h2>${esc(data.subject || '(no subject)')}</h2>
+            <div class="to-line">To: ${esc(data.to_name || '')} &lt;${esc(data.to_email)}&gt;</div>
+            <div class="to-line" style="margin-top:4px">Sent ${formatTimeFull(data.sent_at)}</div>
+          </div>
+          <button class="close-btn" onclick="closeDetailBtn()">✕</button>
+        </div>
+        <div class="detail-stats">
+          <div class="detail-stat">
+            <div class="detail-stat-val" style="color:#22c55e">${data.open_count}</div>
+            <div class="detail-stat-lbl">Opens</div>
+          </div>
+          <div class="detail-stat">
+            <div class="detail-stat-val" style="color:#4a90e2">${data.click_count}</div>
+            <div class="detail-stat-lbl">Clicks</div>
+          </div>
+          <div class="detail-stat">
+            <div class="detail-stat-val" style="color:#a78bfa">${events.length}</div>
+            <div class="detail-stat-lbl">Events</div>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-title">Activity Timeline</div>
+          ${timelineHtml}
+        </div>`;
+    } catch (e) {
+      content.innerHTML = '<div class="loading" style="color:#f87171">Failed to load.</div>';
+    }
+  }
+
+  function closeDetail(e) {
+    if (e.target === document.getElementById('detail-overlay')) closeDetailBtn();
+  }
+  function closeDetailBtn() {
+    document.getElementById('detail-overlay').classList.remove('open');
+  }
+
+  function filterTable() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const filtered = allEmails.filter(e =>
+      (e.to_name || '').toLowerCase().includes(q) ||
+      (e.to_email || '').toLowerCase().includes(q) ||
+      (e.subject || '').toLowerCase().includes(q)
+    );
+    renderTable(filtered);
+  }
+
+  function formatTime(ts) {
+    if (!ts) return '—';
+    const d = new Date(ts);
+    const now = new Date();
+    const diff = now - d;
+    if (diff < 60000) return 'Just now';
+    if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+    if (diff < 86400000) {
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function formatTimeFull(ts) {
+    if (!ts) return '—';
+    const d = new Date(ts);
+    return d.toLocaleString([], {
+      month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function extractName(email) {
+    return email ? email.split('@')[0] : 'Unknown';
+  }
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Initial load + auto-refresh every 30 seconds
+  loadAll();
+  setInterval(loadAll, 30000);
+</script>
+
+</body>
+</html>

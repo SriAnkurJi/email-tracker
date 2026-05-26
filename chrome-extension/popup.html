@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Email Tracker Settings</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', -apple-system, sans-serif;
+      background: #1a1a24;
+      color: #e2e2e8;
+      width: 300px;
+      padding: 0;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #6c63ff, #4a90e2);
+      padding: 18px 18px 14px;
+    }
+    .header h1 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .header p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.7);
+      margin-top: 3px;
+    }
+
+    .body { padding: 16px; }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6b6b80;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      background: #111117;
+      border: 1px solid #2a2a35;
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: #e2e2e8;
+      font-size: 13px;
+      outline: none;
+      font-family: monospace;
+    }
+    .field input:focus { border-color: #6c63ff; }
+    .field input::placeholder { color: #3a3a4e; }
+
+    .save-btn {
+      width: 100%;
+      background: #6c63ff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .save-btn:hover { background: #5a52d5; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      text-align: center;
+      min-height: 18px;
+      color: #22c55e;
+    }
+    .status.error { color: #f87171; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #2a2a35;
+      margin: 14px 0;
+    }
+
+    .dashboard-btn {
+      width: 100%;
+      background: #17171e;
+      border: 1px solid #2a2a35;
+      border-radius: 8px;
+      padding: 10px;
+      color: #a0a0b8;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .dashboard-btn:hover { background: #222230; color: #e2e2e8; }
+
+    .test-btn {
+      width: 100%;
+      background: #17171e;
+      border: 1px solid #2a2a35;
+      border-radius: 8px;
+      padding: 8px;
+      color: #6b6b80;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.15s;
+    }
+    .test-btn:hover { background: #222230; color: #a0a0b8; }
+
+    .instructions {
+      background: #111117;
+      border: 1px solid #2a2a35;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+    .instructions h3 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #4a4a5e;
+      margin-bottom: 8px;
+    }
+    .instructions ol {
+      list-style: decimal;
+      padding-left: 16px;
+      font-size: 12px;
+      color: #6b6b80;
+      line-height: 1.7;
+    }
+    .instructions ol li { margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📧 Email Tracker</h1>
+  <p>Open + click tracking for cold outreach</p>
+</div>
+
+<div class="body">
+
+  <div class="field">
+    <label>Tracking Server URL</label>
+    <input
+      type="url"
+      id="server-url"
+      placeholder="https://your-app.onrender.com"
+    >
+  </div>
+
+  <button class="save-btn" id="save-btn">Save Settings</button>
+  <div class="status" id="status-msg"></div>
+
+  <button class="test-btn" id="test-btn">Test Connection</button>
+
+  <hr class="divider">
+
+  <button class="dashboard-btn" id="dashboard-btn">📊 Open Dashboard</button>
+
+  <div class="instructions">
+    <h3>How to use</h3>
+    <ol>
+      <li>Paste your Render server URL above and save</li>
+      <li>Open Gmail and compose a new email</li>
+      <li>Click the <strong>Track OFF</strong> button in the toolbar</li>
+      <li>Send normally - tracking is automatic</li>
+      <li>Check dashboard for opens and clicks</li>
+    </ol>
+  </div>
+
+</div>
+
+<script>
+  const STORAGE_KEY = 'emailtracker_server_url';
+
+  // Load saved URL
+  chrome.storage.sync.get([STORAGE_KEY], (result) => {
+    if (result[STORAGE_KEY]) {
+      document.getElementById('server-url').value = result[STORAGE_KEY];
+    }
+  });
+
+  // Save
+  document.getElementById('save-btn').addEventListener('click', () => {
+    const url = document.getElementById('server-url').value.trim().replace(/\/$/, '');
+    if (!url) {
+      showStatus('Please enter a server URL', true);
+      return;
+    }
+    if (!url.startsWith('http')) {
+      showStatus('URL must start with http:// or https://', true);
+      return;
+    }
+    chrome.storage.sync.set({ [STORAGE_KEY]: url }, () => {
+      showStatus('Saved!');
+    });
+  });
+
+  // Test connection
+  document.getElementById('test-btn').addEventListener('click', async () => {
+    const url = document.getElementById('server-url').value.trim().replace(/\/$/, '');
+    if (!url) { showStatus('Enter a URL first', true); return; }
+    showStatus('Testing...', false, '#f9ab00');
+    try {
+      const res = await fetch(`${url}/health`, { signal: AbortSignal.timeout(5000) });
+      if (res.ok) {
+        showStatus('Connected!');
+      } else {
+        showStatus('Server responded with ' + res.status, true);
+      }
+    } catch (e) {
+      showStatus('Cannot reach server. Is it deployed?', true);
+    }
+  });
+
+  // Open dashboard
+  document.getElementById('dashboard-btn').addEventListener('click', () => {
+    chrome.storage.sync.get([STORAGE_KEY], (result) => {
+      const url = result[STORAGE_KEY] || document.getElementById('server-url').value.trim();
+      if (!url) { showStatus('Save your server URL first', true); return; }
+      chrome.tabs.create({ url: url.replace(/\/$/, '') + '/dashboard.html' });
+    });
+  });
+
+  function showStatus(msg, isError = false, color = null) {
+    const el = document.getElementById('status-msg');
+    el.textContent = msg;
+    el.className = 'status' + (isError ? ' error' : '');
+    if (color) el.style.color = color;
+    else el.style.color = '';
+    setTimeout(() => { el.textContent = ''; el.style.color = ''; }, 3000);
+  }
+</script>
+
+</body>
+</html>
